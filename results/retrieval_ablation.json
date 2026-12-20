@@ -1,0 +1,10 @@
+{
+  "BM25|nofilter": 0.5166666666666667,
+  "dense|nofilter": 0.26666666666666666,
+  "hybrid RRF (N1, N2)|nofilter": 0.4,
+  "hybrid + rerank (N3)|nofilter": 0.7333333333333333,
+  "BM25|filter": 0.6,
+  "dense|filter": 0.3,
+  "hybrid RRF (N1, N2)|filter": 0.6333333333333333,
+  "hybrid + rerank (N3)|filter": 0.7666666666666667
+}

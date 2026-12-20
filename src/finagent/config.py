@@ -26,6 +26,8 @@ COMPANIES = {
     "KO": "0000021344",    # Coca-Cola
 }
 FISCAL_YEARS = [2024, 2025]
+COMPANY_NAMES = {"AAPL": "Apple", "MSFT": "Microsoft", "NVDA": "NVIDIA",
+                 "NKE": "Nike", "KO": "Coca-Cola"}
 
 
 def _float_or_none(name: str) -> float | None:
@@ -37,7 +39,7 @@ def _float_or_none(name: str) -> float | None:
 class LLMSettings:
     model: str = os.getenv("OPENAI_MODEL", "gpt-6-luna")
     temperature: float | None = _float_or_none("OPENAI_TEMPERATURE")
-    max_output_tokens: int = 800
+    max_output_tokens: int = 4000
     price_in_eur_per_mtok: float | None = _float_or_none("PRICE_INPUT_EUR_PER_MTOK")
     price_out_eur_per_mtok: float | None = _float_or_none("PRICE_OUTPUT_EUR_PER_MTOK")
     fake: bool = os.getenv("FINAGENT_FAKE_LLM", "0") == "1"

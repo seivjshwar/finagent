@@ -6,7 +6,11 @@ import json
 import re
 from pathlib import Path
 
-from bs4 import BeautifulSoup
+import warnings
+
+from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
+
+warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
 ITEM_RE = re.compile(r"^\s*item\s+(\d+[a-c]?)\.?\s*(.{0,80})", re.IGNORECASE)
 YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
@@ -50,7 +54,9 @@ def _row_cells(tr) -> list[str]:
 def chunk_document(path: Path, doc_id: str, ticker: str, fiscal_year: int) -> list[dict]:
     soup = load_soup(path)
     body = soup.body or soup
-    prefix = f"{ticker} 10-K fiscal {fiscal_year}"
+    # Document title as prefix (course 5): company name, ticker and fiscal year in every chunk.
+    from .config import COMPANY_NAMES
+    prefix = f"{COMPANY_NAMES.get(ticker, ticker)} ({ticker}) 10-K annual report, fiscal year {fiscal_year}"
     chunks: list[dict] = []
     section = "Cover"
     buffer: list[str] = []

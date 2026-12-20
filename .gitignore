@@ -12,3 +12,6 @@ data/raw/
 
 # Scratch runs (results/results.csv IS committed)
 results/tmp/
+.env.*
+!.env.example
+data/index/

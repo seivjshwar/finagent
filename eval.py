@@ -167,14 +167,16 @@ def compare(rows_a: list[dict], rows_b: list[dict], cases: dict) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--results", type=Path, default=RESULTS)
+    ap.add_argument("--results", type=Path, nargs="+",
+                    default=sorted(RESULTS.parent.glob("results*.csv")),
+                    help="default: results/results.csv plus results/results_*.csv (parallel runs)")
     ap.add_argument("--testset", type=Path, default=TESTSET)
     ap.add_argument("--compare", nargs=2, metavar=("LEVEL_A", "LEVEL_B"))
     args = ap.parse_args()
 
     cases = load_testset(args.testset)
     chunks = load_chunk_texts()
-    rows = list(csv.DictReader(args.results.open(encoding="utf-8")))
+    rows = [r for path in args.results for r in csv.DictReader(path.open(encoding="utf-8"))]
     latest = latest_runs(rows)
     selected = {key: [r for r in rows if r["run_id"] == rid] for key, rid in latest.items()}
 

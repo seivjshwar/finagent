@@ -1,0 +1,14 @@
+# Secrets — never commit the API key
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Downloaded filings (re-created by scripts/download_edgar.py; the manifest is committed)
+data/raw/
+
+# Scratch runs (results/results.csv IS committed)
+results/tmp/

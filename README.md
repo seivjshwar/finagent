@@ -1,0 +1,85 @@
+# finagent — a financial-filings assistant, measured level by level
+
+Generative AI course project (ECE Paris, ING5, Dr Issam Falih) — Saifeddine Sayah & Éloïse Henry.
+
+An assistant that answers numeric questions about the annual reports (Form 10-K) of five
+US companies, cites the exact passage and computes ratios. It is built in four levels and
+every level is measured with the same protocol:
+
+| Level | What changes | Status |
+|---|---|---|
+| N0 | LLM alone (gpt-6-luna), same system prompt, no documents, no tools | ready |
+| N1 | Hybrid RAG: hand-written BM25 + local embeddings, hand-written RRF fusion, numbered passages, citations, abstention | to do |
+| N2 | Agent: hand-written ReAct loop, tools `search_filings`, `get_financial_fact`, `compute_ratio`, `export_note` (irreversible, human confirmation) | to do |
+| N3 | Cross-encoder reranking of the fused candidates (the only change vs N2) | to do |
+
+Results table: _filled in by `eval.py` at the end of the project._
+
+## Reproduce everything
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env              # then fill in OPENAI_API_KEY and SEC_USER_AGENT
+python scripts/download_edgar.py  # 10 reports + XBRL facts, frozen, checked against data/manifest.json
+python scripts/validate_testset.py
+python run.py --level 0 --trials 3
+python eval.py                    # recomputes every number in the report
+python eval.py --compare N0 N1    # case by case: improved / degraded
+```
+
+Offline smoke test (no key, no network): `FINAGENT_FAKE_LLM=1 python -m pytest -q`.
+
+## Data
+
+- **SEC EDGAR 10-K filings**: AAPL, MSFT, NVDA, NKE, KO, fiscal years 2024 and 2025
+  (fiscal year = calendar year of the period end date). EDGAR filing content is free to access
+  and reuse (SEC Webmaster FAQ). Automated access respects the SEC fair-access policy
+  (≤ 10 requests/s, declared User-Agent).
+- **SEC XBRL companyfacts** (data.sec.gov): structured figures from the same filings.
+- Raw files are not committed; `data/manifest.json` records URL, date and SHA-256 of each file.
+
+## Test set (`data/testset.jsonl`)
+
+40 cases written **before level 1** and frozen (any later addition is dated and justified):
+20 `in_docs`, 10 `multi_step`, 5 `no_answer`, 5 `ambiguous`. One JSON object per line:
+
+| Field | Meaning |
+|---|---|
+| `id`, `type`, `question` | the request |
+| `expected_value`, `unit`, `tolerance` | numeric answer (USD millions or percent), relative tolerance (default 1 %) |
+| `expected_label` | categorical answer instead of a number (e.g. `yes` / `no`) |
+| `gold` | passages containing the answer: `{"doc": "NKE_2025", "quote": "<exact text>"}` |
+| `added_on` | date the case was written |
+
+Gold passages are stored as **exact quotes, not chunk ids**, so recall@k stays valid if the
+chunking changes. See `data/testset.example.jsonl`.
+
+## Scoring (code only, no LLM judge)
+
+The model must reply with a fixed JSON object (`status`, `value`, `unit`, `label`,
+`citations`). `eval.py` then scores: answerable cases are correct when the value is within
+tolerance; `no_answer` cases when the model abstains; `ambiguous` cases when it asks for
+clarification. It also reports pass^k (all k trials correct), false abstentions, tokens,
+latency, cost, a 95 % interval, and the number of cases improved / degraded between levels.
+
+`results/results.csv` has one row per trial with run id, date, git commit, seed, model,
+temperature and prompt version.
+
+## Design decisions (from the course)
+
+- Same model and system prompt at every level; higher levels only add context or tools
+  (one change at a time).
+- With 40 cases, the 95 % interval at 80 % accuracy is about ±12 points: small differences
+  between levels are reported case by case, not as wins.
+- Errors are classified as **retrieval errors** (gold passage not retrieved) or **generation
+  errors** (passage retrieved, wrong answer).
+- Financial tables are chunked one row per chunk with headers repeated; arithmetic is done
+  by a Python tool, not by the LLM.
+- The irreversible action is gated in code (human confirmation + idempotency key), never by
+  a rule in the prompt.
+
+## Use of AI assistants
+
+Declared in the report (what for, where). The initial repository skeleton was drafted with
+Claude and reviewed by the team.

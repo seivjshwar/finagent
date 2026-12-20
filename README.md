@@ -13,7 +13,21 @@ every level is measured with the same protocol:
 | N2 | Agent: hand-written ReAct loop, tools `search_filings`, `get_financial_fact`, `compute_ratio`, `export_note` (irreversible, human confirmation) | `agent.py` |
 | N3 | Cross-encoder reranking (ms-marco-MiniLM-L-6-v2) of the 50 fused candidates — the only change vs N2 | `levels/n3.py` |
 
-Results table: _filled in by `eval.py` at the end of the project._
+## Results (40 test cases, gpt-6-luna)
+
+| Level | Accuracy (95% CI) | pass^3 | Gold passages retrieved | Citations correct | Tokens in / out per request | Latency |
+|---|---|---|---|---|---|---|
+| N0 — LLM alone | 78% (62–88) | – | – | – | 251 / 192 | 2.4 s |
+| N1 — hybrid RAG | 52% (37–67) | – | 40% | 79% | 1,014 / 112 | 1.8 s |
+| N2 — agent + tools | 100% (91–100) | 98% | 83% | 83% | 2,159 / 147 | 3.6 s |
+| N3 — + reranking | 98% (87–100) | 98% | 94% | 100% | 2,065 / 142 | 3.5 s |
+
+Key findings: retrieval is the bottleneck of N1 (17 of its 19 errors are retrieval errors: the model
+abstains when the right passage is missing, although N0 knew the answer); the agent fixes all of them,
+mostly through the structured XBRL tool (75 of 120 runs did not search the reports at all); reranking
+raises the share of retrieved gold passages from 83% to 94%, but on few cases. The only N2/N3 failure
+(q34, 1 trial in 3) comes from the XBRL tool reaching filings older than the corpus.
+Every number is recomputed by `python eval.py --table`.
 
 ## Reproduce everything
 

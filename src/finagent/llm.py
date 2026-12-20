@@ -74,7 +74,10 @@ class LLM:
             output_tokens=getattr(usage, "completion_tokens", 0) or 0,
             latency_s=latency,
             model=resp.model,
-            raw_tool_calls=list(msg.tool_calls or []),
+            raw_tool_calls=[{"id": tc.id, "type": "function",
+                             "function": {"name": tc.function.name,
+                                          "arguments": tc.function.arguments}}
+                            for tc in (msg.tool_calls or [])],
         )
 
     def _fake(self, messages: list[dict]) -> LLMCall:

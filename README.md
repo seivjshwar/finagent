@@ -8,10 +8,10 @@ every level is measured with the same protocol:
 
 | Level | What changes | Status |
 |---|---|---|
-| N0 | LLM alone (gpt-6-luna), same system prompt, no documents, no tools | ready |
-| N1 | Hybrid RAG: hand-written BM25 + local embeddings, hand-written RRF fusion, numbered passages, citations, abstention | to do |
-| N2 | Agent: hand-written ReAct loop, tools `search_filings`, `get_financial_fact`, `compute_ratio`, `export_note` (irreversible, human confirmation) | to do |
-| N3 | Cross-encoder reranking of the fused candidates (the only change vs N2) | to do |
+| N0 | LLM alone (gpt-6-luna), same system prompt, no documents, no tools | `levels/n0.py` |
+| N1 | Hybrid RAG: hand-written BM25 + local embeddings (all-MiniLM-L6-v2), hand-written RRF fusion, 5 numbered passages, citations, abstention | `levels/n1.py` |
+| N2 | Agent: hand-written ReAct loop, tools `search_filings`, `get_financial_fact`, `compute_ratio`, `export_note` (irreversible, human confirmation) | `agent.py` |
+| N3 | Cross-encoder reranking (ms-marco-MiniLM-L-6-v2) of the 50 fused candidates — the only change vs N2 | `levels/n3.py` |
 
 Results table: _filled in by `eval.py` at the end of the project._
 
@@ -23,9 +23,14 @@ pip install -r requirements.txt
 cp .env.example .env              # then fill in OPENAI_API_KEY and SEC_USER_AGENT
 python scripts/download_edgar.py  # 10 reports + XBRL facts, frozen, checked against data/manifest.json
 python scripts/validate_testset.py
-python run.py --level 0 --trials 3
+python scripts/build_index.py     # chunks + embeddings (CPU, a few minutes)
+python run.py --level 0
+python run.py --level 1
+python run.py --level 2 --trials 3
+python run.py --level 3 --trials 3
 python eval.py                    # recomputes every number in the report
 python eval.py --compare N0 N1    # case by case: improved / degraded
+python ask.py --level 2 "What was Nvidia's total revenue for fiscal year 2025?"   # demo
 ```
 
 Offline smoke test (no key, no network): `FINAGENT_FAKE_LLM=1 python -m pytest -q`.

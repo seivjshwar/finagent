@@ -2,4 +2,7 @@ openai>=1.40
 python-dotenv>=1.0
 requests>=2.31
 pytest>=8.0
-# Added at level 1: beautifulsoup4, lxml, numpy, sentence-transformers
+beautifulsoup4>=4.12
+lxml>=5.0
+numpy>=1.26
+sentence-transformers>=3.0

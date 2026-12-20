@@ -23,6 +23,42 @@ ROOT = Path(__file__).parent
 RESULTS = ROOT / "results" / "results.csv"
 TESTSET = ROOT / "data" / "testset.jsonl"
 ANSWERABLE = {"in_docs", "multi_step"}
+CHUNKS = ROOT / "data" / "index" / "chunks.jsonl"
+
+
+def _norm(t: str) -> str:
+    return " ".join(t.lower().split())
+
+
+def load_chunk_texts() -> dict[str, dict]:
+    if not CHUNKS.exists():
+        return {}
+    return {c["id"]: c for c in (json.loads(l) for l in CHUNKS.read_text(encoding="utf-8").splitlines() if l.strip())}
+
+
+def gold_hit(gold: dict, chunk: dict) -> bool:
+    """A gold passage is {"ticker"|"doc": ..., "contains"|"quote": "<exact text>"}."""
+    if "doc" in gold and chunk["doc"] != gold["doc"]:
+        return False
+    if "ticker" in gold and chunk["ticker"] != gold["ticker"]:
+        return False
+    needle = gold.get("contains") or gold.get("quote") or ""
+    return bool(needle) and _norm(needle) in _norm(chunk["text"])
+
+
+def retrieval_scores(row: dict, case: dict, chunks: dict) -> tuple[float | None, bool | None]:
+    """(recall over the gold passages, citations correct) for one row; None when not applicable."""
+    gold = case.get("gold") or []
+    retrieved = [chunks[i] for i in json.loads(row.get("retrieved") or "[]") if i in chunks]
+    if not gold or not retrieved:
+        return None, None
+    recall = sum(any(gold_hit(g, c) for c in retrieved) for g in gold) / len(gold)
+    cites = json.loads(row.get("citations") or "[]")
+    if row["status"] != "answered":
+        return recall, None
+    cited = [retrieved[n - 1] for n in cites if 1 <= n <= len(retrieved)]
+    ok = bool(cited) and len(cited) == len(cites) and any(gold_hit(g, c) for g in gold for c in cited)
+    return recall, ok
 
 
 def load_testset(path: Path) -> dict[str, dict]:
@@ -80,8 +116,17 @@ def per_case(rows: list[dict], cases: dict) -> dict[str, list[bool]]:
     return out
 
 
-def summarize(rows: list[dict], cases: dict) -> dict:
+def summarize(rows: list[dict], cases: dict, chunks: dict | None = None) -> dict:
     pc = per_case(rows, cases)
+    recalls, cites = [], []
+    for r in rows:
+        if r["trial"] not in ("0", 0) or r["case_id"] not in cases:
+            continue
+        rec, cit = retrieval_scores(r, cases[r["case_id"]], chunks or {})
+        if rec is not None:
+            recalls.append(rec)
+        if cit is not None:
+            cites.append(cit)
     first = {cid: v[0] for cid, v in pc.items()}
     n, k = len(first), sum(first.values())
     by_type: dict[str, list[bool]] = defaultdict(list)
@@ -99,6 +144,9 @@ def summarize(rows: list[dict], cases: dict) -> dict:
         "n_cases": n, "accuracy": k / n if n else 0.0, "ci95": (lo, hi),
         "by_type": {t: (sum(v), len(v)) for t, v in by_type.items()},
         f"pass^{trials}": pass_k, "false_abstention": false_abst,
+        "recall_gold": sum(recalls) / len(recalls) if recalls else None,
+        "citations_correct": sum(cites) / len(cites) if cites else None, "n_cited": len(cites),
+        "blocked_actions": sum(int(r.get("blocked_actions") or 0) for r in rows),
         "invalid_or_error": sum(r["status"] in ("invalid", "error") for r in rows),
         "mean_input_tokens": mean("input_tokens"), "mean_output_tokens": mean("output_tokens"),
         "mean_latency_s": mean("latency_s"), "mean_cost_eur": mean("cost_eur"),
@@ -125,12 +173,13 @@ def main() -> None:
     args = ap.parse_args()
 
     cases = load_testset(args.testset)
+    chunks = load_chunk_texts()
     rows = list(csv.DictReader(args.results.open(encoding="utf-8")))
     latest = latest_runs(rows)
     selected = {key: [r for r in rows if r["run_id"] == rid] for key, rid in latest.items()}
 
     for (level, variant), rs in sorted(selected.items()):
-        s = summarize(rs, cases)
+        s = summarize(rs, cases, chunks)
         print(f"\n== {level} / {variant}  (run {latest[(level, variant)]})")
         print(f"accuracy {s['accuracy']:.1%}  CI95 [{s['ci95'][0]:.0%}, {s['ci95'][1]:.0%}]  on {s['n_cases']} cases")
         for t, (ok, tot) in sorted(s["by_type"].items()):
@@ -139,6 +188,11 @@ def main() -> None:
             if key.startswith("pass^"):
                 print(f"{key} {val:.1%}")
         print(f"false abstention on answerable cases {s['false_abstention']:.1%}")
+        if s["recall_gold"] is not None:
+            print(f"recall of gold passages (top-5 per search) {s['recall_gold']:.1%}")
+        if s["citations_correct"] is not None:
+            print(f"citations correct {s['citations_correct']:.1%} of {s['n_cited']} answered cases")
+        print(f"blocked irreversible actions {s['blocked_actions']}")
         print(f"invalid/error rows {s['invalid_or_error']}")
         print(f"tokens in/out {s['mean_input_tokens']} / {s['mean_output_tokens']}  latency {s['mean_latency_s']}s  cost {s['mean_cost_eur']} EUR")
 

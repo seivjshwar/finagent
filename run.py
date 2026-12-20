@@ -27,7 +27,7 @@ FIELDS = [
     "run_id", "timestamp_utc", "git_commit", "level", "variant", "case_id", "case_type",
     "trial", "seed", "model", "temperature", "prompt_version",
     "status", "value", "unit", "label", "citations", "answer",
-    "retrieved", "tool_calls", "n_llm_calls",
+    "retrieved", "tool_calls", "blocked_actions", "n_llm_calls",
     "input_tokens", "output_tokens", "latency_s", "cost_eur", "error",
 ]
 
@@ -83,6 +83,7 @@ def main() -> None:
                         "label": ans.label, "citations": json.dumps(ans.citations),
                         "answer": ans.answer, "retrieved": json.dumps(trace.get("retrieved", [])),
                         "tool_calls": json.dumps(trace.get("tool_calls", []), ensure_ascii=False),
+                        "blocked_actions": trace.get("blocked_actions", 0),
                         "n_llm_calls": usage.calls, "input_tokens": usage.input_tokens,
                         "output_tokens": usage.output_tokens,
                         "latency_s": round(usage.latency_s, 3),

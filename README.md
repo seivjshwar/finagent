@@ -29,6 +29,16 @@ raises the share of retrieved gold passages from 83% to 94%, but on few cases. T
 (q34, 1 trial in 3) comes from the XBRL tool reaching filings older than the corpus.
 Every number is recomputed by `python eval.py --table`.
 
+Retrieval-only ablation (`python scripts/retrieval_ablation.py`, no LLM call), recall@5 of the gold figures on the 30 answerable cases:
+
+| Retriever | No filter | Company + fiscal year filter |
+|---|---|---|
+| BM25 (hand-written) | 52% | 60% |
+| Dense (all-MiniLM-L6-v2) | 27% | 30% |
+| Hybrid RRF (N1, N2) | 40% | 63% |
+| Hybrid RRF + cross-encoder reranking (N3) | 73% | 77% |
+
+
 ## Reproduce everything
 
 ```bash

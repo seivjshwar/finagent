@@ -1,0 +1,143 @@
+{
+  "downloaded_at_utc": "2026-12-20T17:49:40+00:00",
+  "fiscal_year_rule": "calendar year of reportDate",
+  "documents": [
+    {
+      "doc": "AAPL_2024",
+      "ticker": "AAPL",
+      "fiscal_year": 2024,
+      "period_end": "2024-09-28",
+      "filed": "2024-11-01",
+      "accession": "0000320193-24-000123",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+      "bytes": 1503895,
+      "sha256": "43d3b6b330760776d368921aa4333f451eb78a9db5942c1ea8a88e34edc17696"
+    },
+    {
+      "doc": "AAPL_2025",
+      "ticker": "AAPL",
+      "fiscal_year": 2025,
+      "period_end": "2025-09-27",
+      "filed": "2025-10-31",
+      "accession": "0000320193-25-000079",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+      "bytes": 1520323,
+      "sha256": "92973e2b0ed144c5b5c793c06acf8b08e6bfa3ce05b012c863484cee93b78ee4"
+    },
+    {
+      "doc": "MSFT_2024",
+      "ticker": "MSFT",
+      "fiscal_year": 2024,
+      "period_end": "2024-06-30",
+      "filed": "2024-07-30",
+      "accession": "0000950170-24-087843",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm",
+      "bytes": 6861026,
+      "sha256": "6c45355cdbec088f78385b9b7a49fd24f63c0592f9f5334bbfd548f0913df434"
+    },
+    {
+      "doc": "MSFT_2025",
+      "ticker": "MSFT",
+      "fiscal_year": 2025,
+      "period_end": "2025-06-30",
+      "filed": "2025-07-30",
+      "accession": "0000950170-25-100235",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm",
+      "bytes": 8158182,
+      "sha256": "d778a4278d1ecbfd151985cd75c547c02687da56936583ce27c938c502ee4a46"
+    },
+    {
+      "doc": "NVDA_2024",
+      "ticker": "NVDA",
+      "fiscal_year": 2024,
+      "period_end": "2024-01-28",
+      "filed": "2024-02-21",
+      "accession": "0001045810-24-000029",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm",
+      "bytes": 2085681,
+      "sha256": "0a0a2bc0c6c72f2f679747342eb58d9e63ba258ce59e357cc806748c72c51b3a"
+    },
+    {
+      "doc": "NVDA_2025",
+      "ticker": "NVDA",
+      "fiscal_year": 2025,
+      "period_end": "2025-01-26",
+      "filed": "2025-02-26",
+      "accession": "0001045810-25-000023",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+      "bytes": 2067635,
+      "sha256": "2ce1447f3b467d7de76a422e14618ffd8dec89fd5ee9ba54e1b16fdbb1134ad4"
+    },
+    {
+      "doc": "NKE_2024",
+      "ticker": "NKE",
+      "fiscal_year": 2024,
+      "period_end": "2024-05-31",
+      "filed": "2024-07-25",
+      "accession": "0000320187-24-000044",
+      "url": "https://www.sec.gov/Archives/edgar/data/320187/000032018724000044/nke-20240531.htm",
+      "bytes": 2651213,
+      "sha256": "c6ad1f324830826922835fc10da7ce5a08d681f90e72296b32780b105d7ad895"
+    },
+    {
+      "doc": "NKE_2025",
+      "ticker": "NKE",
+      "fiscal_year": 2025,
+      "period_end": "2025-05-31",
+      "filed": "2025-07-17",
+      "accession": "0000320187-25-000047",
+      "url": "https://www.sec.gov/Archives/edgar/data/320187/000032018725000047/nke-20250531.htm",
+      "bytes": 2790658,
+      "sha256": "b6f56aa0edb90a6663622b6566d0268f002ac379a9e84aaf38a82468edd09c23"
+    },
+    {
+      "doc": "KO_2024",
+      "ticker": "KO",
+      "fiscal_year": 2024,
+      "period_end": "2024-12-31",
+      "filed": "2025-02-20",
+      "accession": "0000021344-25-000011",
+      "url": "https://www.sec.gov/Archives/edgar/data/21344/000002134425000011/ko-20241231.htm",
+      "bytes": 3931022,
+      "sha256": "aaabbcbfabe6753857eaacbb8ff68bdc078e91c74081d2c9b4f2d9e24af1d68d"
+    },
+    {
+      "doc": "KO_2025",
+      "ticker": "KO",
+      "fiscal_year": 2025,
+      "period_end": "2025-12-31",
+      "filed": "2026-02-20",
+      "accession": "0001628280-26-010047",
+      "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/ko-20251231.htm",
+      "bytes": 3758255,
+      "sha256": "5fcd27b6b8b23d2f81fa3f700a588ea6a9a08aff3b509206e1baa04f8ec27f29"
+    }
+  ],
+  "facts": [
+    {
+      "ticker": "AAPL",
+      "bytes": 3859564,
+      "sha256": "f085735b4d08fb116ade18d24247ffabe11df8eb52eae6556b165831f15ef1ad"
+    },
+    {
+      "ticker": "MSFT",
+      "bytes": 4938072,
+      "sha256": "8c1903c041f5c27e86ed15f37debb1f41882b7904bba129ef9edc76478b1e8ea"
+    },
+    {
+      "ticker": "NVDA",
+      "bytes": 4146627,
+      "sha256": "7988499a02062e73c52c5e49154dcd9c69f82a1d0809af3b5432f087e701de66"
+    },
+    {
+      "ticker": "NKE",
+      "bytes": 3051424,
+      "sha256": "d7aeceae21e6649e163d195729849349b27d909ab1a6eb4630a7c0c227acd890"
+    },
+    {
+      "ticker": "KO",
+      "bytes": 5206922,
+      "sha256": "87a4173fcd3d662d18d19e0e885095aa5e3812b74c54d1ee55808ff1540a8081"
+    }
+  ]
+}

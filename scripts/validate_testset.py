@@ -35,7 +35,9 @@ for i, line in enumerate(PATH.read_text(encoding="utf-8").splitlines(), 1):
         if c.get("expected_value") is None and c.get("expected_label") is None:
             errors.append(f"{c['id']}: needs expected_value or expected_label")
         if not c.get("gold"):
-            errors.append(f"{c['id']}: needs at least one gold passage (doc + exact quote)")
+            errors.append(f"{c['id']}: needs at least one gold passage")
+        if c.get("needs_check"):
+            errors.append(f"{c['id']}: needs_check is still true (verify in the 10-K, then set it to false)")
         if "EXAMPLE" in (c.get("notes") or "") or "<" in json.dumps(c.get("gold")):
             errors.append(f"{c['id']}: still contains example placeholders")
 

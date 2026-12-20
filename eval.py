@@ -172,6 +172,8 @@ def main() -> None:
                     help="default: results/results.csv plus results/results_*.csv (parallel runs)")
     ap.add_argument("--testset", type=Path, default=TESTSET)
     ap.add_argument("--compare", nargs=2, metavar=("LEVEL_A", "LEVEL_B"))
+    ap.add_argument("--table", action="store_true", help="print the N0-N3 table in Markdown")
+    ap.add_argument("--errors", metavar="LEVEL", help="list the failed cases of a level")
     args = ap.parse_args()
 
     cases = load_testset(args.testset)
@@ -197,6 +199,34 @@ def main() -> None:
         print(f"blocked irreversible actions {s['blocked_actions']}")
         print(f"invalid/error rows {s['invalid_or_error']}")
         print(f"tokens in/out {s['mean_input_tokens']} / {s['mean_output_tokens']}  latency {s['mean_latency_s']}s  cost {s['mean_cost_eur']} EUR")
+
+    if args.table:
+        print("\n| Level | Accuracy (CI95) | in_docs | multi_step | no_answer | ambiguous | pass^k | Recall gold | Citations ok | Tokens in/out | Latency s | LLM calls |")
+        print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+        for (level, variant), rs in sorted(selected.items()):
+            s_ = summarize(rs, cases, chunks)
+            bt = s_["by_type"]
+            pk = next((f"{v:.0%}" for k, v in s_.items() if k.startswith("pass^") and k != "pass^1"), "-")
+            f = lambda x: "-" if x is None else f"{x:.0%}"
+            calls = [float(r["n_llm_calls"]) for r in rs if r.get("n_llm_calls")]
+            print(f"| {level} | {s_['accuracy']:.0%} ({s_['ci95'][0]:.0%}-{s_['ci95'][1]:.0%}) | "
+                  + " | ".join(f"{bt.get(t, (0, 0))[0]}/{bt.get(t, (0, 0))[1]}" for t in ("in_docs", "multi_step", "no_answer", "ambiguous"))
+                  + f" | {pk} | {f(s_['recall_gold'])} | {f(s_['citations_correct'])} | "
+                  + f"{s_['mean_input_tokens']:.0f}/{s_['mean_output_tokens']:.0f} | {s_['mean_latency_s']:.1f} | "
+                  + f"{sum(calls) / len(calls):.1f} |")
+
+    if args.errors:
+        rs = next(rs for (lv, _), rs in selected.items() if lv == args.errors)
+        print(f"\n== Errors of {args.errors} (first trial). retrieval = gold passage not retrieved; generation = retrieved but wrong answer")
+        for r in rs:
+            c = cases.get(r["case_id"])
+            if not c or r["trial"] not in ("0", 0) or is_correct(r, c):
+                continue
+            rec, _ = retrieval_scores(r, c, chunks)
+            kind = ("behaviour" if c["type"] in ("no_answer", "ambiguous") else
+                    "no retrieval" if rec is None else "retrieval" if rec < 1 else "generation")
+            exp = c.get("expected_value") if c.get("expected_value") is not None else c.get("expected_label") or c["type"]
+            print(f"- {r['case_id']} [{c['type']}, {kind}] expected {exp} | got {r['status']} {r['value'] or r['label'] or ''} | {r['answer'][:140]}")
 
     if args.compare:
         la, lb = args.compare

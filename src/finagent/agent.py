@@ -123,24 +123,25 @@ class Agent:
         self.passages: list[dict] = []
         self.blocked_actions = 0
         usage, tool_log = Usage(), []
-        messages = [{"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": question}]
+        # Responses API: the running input list holds the messages, every output item of the
+        # model (reasoning, function calls) and the function_call_output items we add.
+        items: list = [{"role": "system", "content": SYSTEM_PROMPT},
+                       {"role": "user", "content": question}]
         call = None
         for _ in range(MAX_STEPS):
-            call = self.llm.chat(messages, tools=TOOLS)
+            call = self.llm.respond(items, tools=TOOLS)
             usage.add(call)
             if not call.raw_tool_calls:
                 break
-            messages.append({"role": "assistant", "content": call.text or None,
-                             "tool_calls": call.raw_tool_calls})
+            items += call.output_items
             for tc in call.raw_tool_calls:
                 name, args = tc["function"]["name"], tc["function"]["arguments"]
                 result = self._call_tool(name, args)
                 tool_log.append({"tool": name, "args": args, "result": result[:300]})
-                messages.append({"role": "tool", "tool_call_id": tc["id"], "content": result})
+                items.append({"type": "function_call_output", "call_id": tc["id"], "output": result})
         else:                                          # step cap reached: force a final answer
-            messages.append({"role": "user", "content": "Step limit reached. Give your final JSON answer now."})
-            call = self.llm.chat(messages)
+            items.append({"role": "user", "content": "Step limit reached. Give your final JSON answer now."})
+            call = self.llm.respond(items)
             usage.add(call)
         trace = {"model": call.model, "raw_output": call.text,
                  "retrieved": [c["id"] for c in self.passages],

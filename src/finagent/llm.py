@@ -20,6 +20,7 @@ class LLMCall:
     latency_s: float
     model: str
     raw_tool_calls: list = field(default_factory=list)
+    output_items: list = field(default_factory=list)
 
 
 @dataclass
@@ -79,6 +80,37 @@ class LLM:
                                           "arguments": tc.function.arguments}}
                             for tc in (msg.tool_calls or [])],
         )
+
+    def respond(self, items: list, tools: list[dict] | None = None) -> LLMCall:
+        """One call to the Responses API (/v1/responses), used by the agent: gpt-6-luna only
+        accepts function tools there. `items` is the running input list (messages, previous
+        output items, function_call_output items). The new output items are returned in
+        `output_items`, to be appended to `items` by the caller."""
+        if self.s.fake:
+            call = self._fake([i for i in items if isinstance(i, dict) and "content" in i])
+            call.output_items = [{"role": "assistant", "content": call.text}]
+            return call
+        kwargs: dict = {"model": self.s.model, "input": items,
+                        "max_output_tokens": self.s.max_output_tokens}
+        if self.s.temperature is not None:
+            kwargs["temperature"] = self.s.temperature
+        if tools:
+            kwargs["tools"] = [{"type": "function", "name": t["function"]["name"],
+                                "description": t["function"]["description"],
+                                "parameters": t["function"]["parameters"]} for t in tools]
+        t0 = time.perf_counter()
+        resp = self._client.responses.create(**kwargs)
+        latency = time.perf_counter() - t0
+        calls = [{"id": o.call_id, "type": "function",
+                  "function": {"name": o.name, "arguments": o.arguments}}
+                 for o in resp.output if getattr(o, "type", "") == "function_call"]
+        usage = resp.usage
+        out = LLMCall(text=getattr(resp, "output_text", "") or "",
+                      input_tokens=getattr(usage, "input_tokens", 0) or 0,
+                      output_tokens=getattr(usage, "output_tokens", 0) or 0,
+                      latency_s=latency, model=resp.model, raw_tool_calls=calls)
+        out.output_items = list(resp.output)
+        return out
 
     def _fake(self, messages: list[dict]) -> LLMCall:
         """Offline stand-in: always abstains. Lets you test the whole pipeline without a key."""

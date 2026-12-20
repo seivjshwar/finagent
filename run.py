@@ -64,7 +64,7 @@ def main() -> None:
     commit = git_commit()
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    new_file = not args.out.exists()
+    new_file = not args.out.exists() or args.out.stat().st_size == 0
     with args.out.open("a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         if new_file:

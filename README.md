@@ -112,3 +112,7 @@ temperature and prompt version.
 
 Declared in the report (what for, where). The initial repository skeleton was drafted with
 Claude and reviewed by the team.
+
+
+## Demo video
+[Watch the demo video](https://drive.google.com/file/d/12bJv_AQfmJtK-MXzB6IcFyCHdVv-5nch/view?usp=sharing)

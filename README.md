@@ -115,4 +115,4 @@ Claude and reviewed by the team.
 
 
 ## Demo video
-[Watch the demo video](https://drive.google.com/file/d/12bJv_AQfmJtK-MXzB6IcFyCHdVv-5nch/view?usp=sharing)
+[Watch the demo video](https://drive.google.com/file/d/12bJv_AQfmJtK-MXzB6IcFyCHdVv-5nch/view?usp=sharing) https://drive.google.com/file/d/12bJv_AQfmJtK-MXzB6IcFyCHdVv-5nch/view?usp=drive_link
